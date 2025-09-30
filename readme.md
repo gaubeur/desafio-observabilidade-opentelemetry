@@ -47,11 +47,19 @@ O código-fonte completo da implementação.
 Documentação explicando como rodar o projeto em ambiente dev.
 Utilize docker/docker-compose para que possamos realizar os testes de sua aplicação.
 
-************************************************************************************
-
-# Desafio Full Cycle - Sistema de Temperatura por CEP com OpenTelemetry/Zipkin
+*** Observações sobre o projeto ***
 
 Este projeto implementa dois serviços em Go (Service A e Service B) para consultar a temperatura com base em um CEP, aplicando Tracing Distribuído com OpenTelemetry (OTEL) e Zipkin.
+
+O projeto é organizado em uma estrutura de monorepo simplificada com subdiretórios para cada serviço.
+
+o Zipkin é o repositório central onde todos os dados de rastreamento (traces) dos serviços A e B são armazenados.
+
+O Service A utiliza otelhttp.NewHandler e otelhttp.DefaultClient juntamente com propagation.TraceContext{} para garantir que o trace context seja injetado nos headers da requisição HTTP (W3C Trace Context) e, assim, o Service B consiga continuar o mesmo trace.
+
+No Service B, foi criado spans específicos (getCityFromCEP, getTemperature) para isolar e medir o tempo de resposta de cada API externa, como solicitado.
+
+Tratamento de Erros: O código lida com os três cenários de erro solicitados: formato inválido (422), CEP não encontrado (404) e erros internos/APIs (500).
 
 ## Estrutura do Projeto
 
@@ -59,3 +67,4 @@ Este projeto implementa dois serviços em Go (Service A e Service B) para consul
 - **service-b**: Responsável pela orquestração, buscando a cidade (ViaCEP) e a temperatura (WeatherAPI), realizando as conversões (C, F, K) e respondendo. Implementa Spans para medir as latências das chamadas externas.
 - **docker-compose.yml**: Define os três serviços (Service A, Service B, Zipkin).
 
+*** PARA EXECUÇÃO VEJA O ARQUIVO DOCUMENTO.MD 
